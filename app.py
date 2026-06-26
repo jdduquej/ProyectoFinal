@@ -68,12 +68,51 @@ html, body, [class*="css"] {
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
-[data-testid="stSidebar"] select,
-[data-testid="stSidebar"] input {
-    background: rgba(255,255,255,0.05) !important;
-    border: 1px solid rgba(26,188,156,0.2) !important;
-    color: var(--white) !important;
+
+/* ── Selectbox: contenedor visible ── */
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background: rgba(255,255,255,0.07) !important;
+    border: 1px solid rgba(26,188,156,0.25) !important;
     border-radius: 8px !important;
+}
+/* Texto seleccionado dentro del select */
+[data-testid="stSidebar"] [data-baseweb="select"] span,
+[data-testid="stSidebar"] [data-baseweb="select"] div {
+    color: #F0F4F8 !important;
+    font-weight: 500 !important;
+    font-size: 0.88rem !important;
+}
+/* Placeholder / valor por defecto */
+[data-testid="stSidebar"] [data-baseweb="select"] [data-testid="stMarkdownContainer"] p {
+    color: #F0F4F8 !important;
+}
+/* Dropdown abierto — fondo de opciones */
+[data-baseweb="popover"] ul {
+    background: #1A2E45 !important;
+}
+[data-baseweb="popover"] li {
+    color: #F0F4F8 !important;
+    font-size: 0.85rem !important;
+}
+[data-baseweb="popover"] li:hover {
+    background: rgba(26,188,156,0.15) !important;
+}
+
+/* ── Date input ── */
+[data-testid="stSidebar"] [data-testid="stDateInput"] input,
+[data-testid="stSidebar"] input[type="text"],
+[data-testid="stSidebar"] input {
+    background: rgba(255,255,255,0.07) !important;
+    border: 1px solid rgba(26,188,156,0.25) !important;
+    color: #F0F4F8 !important;
+    border-radius: 8px !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+}
+/* Ícono de calendario */
+[data-testid="stSidebar"] [data-testid="stDateInput"] button svg {
+    fill: #1ABC9C !important;
+    stroke: #1ABC9C !important;
 }
 
 /* ── Cards ── */
