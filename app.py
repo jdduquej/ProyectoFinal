@@ -346,16 +346,15 @@ def hacer_prediccion(municipio, departamento, armas_medios, grupo_etario, genero
         "DataRobot-Key": st.secrets.get("DATAROBOT_KEY", ""),
     }
 
-    payload = {
-        "data": [{
-            "MUNICIPIO":      municipio,
-            "DEPARTAMENTO":   departamento,
-            "ARMAS MEDIOS":   armas_medios,
-            "GRUPO ETARIO":   grupo_etario,
-            "GENERO":         genero,
-            "FECHA_DT":       fecha_dt,
-        }]
-    }
+    # DataRobot espera un array directo de objetos como body
+    payload = [{
+        "MUNICIPIO":      municipio,
+        "DEPARTAMENTO":   departamento,
+        "ARMAS MEDIOS":   armas_medios,
+        "GRUPO ETARIO":   grupo_etario,
+        "GENERO":         genero,
+        "FECHA_DT":       fecha_dt,
+    }]
 
     try:
         resp = requests.post(url, headers=headers, json=payload, timeout=30)
@@ -373,20 +372,44 @@ def hacer_prediccion(municipio, departamento, armas_medios, grupo_etario, genero
 
 
 def extraer_probabilidad(resultado):
-    """Extrae la probabilidad de la clase positiva de la respuesta de DataRobot."""
+    """Extrae la probabilidad de la clase positiva de la respuesta de DataRobot.
+    
+    La respuesta tiene forma:
+    {
+      "data": [
+        {
+          "rowId": 0,
+          "prediction": 1,
+          "predictionValues": [
+            {"label": 0, "value": 0.23},
+            {"label": 1, "value": 0.77}
+          ]
+        }
+      ]
+    }
+    """
     try:
         pred = resultado["data"][0]
-        # Buscar probabilidad clase positiva (1 o "1" o "True")
+        prediccion = pred.get("prediction", "N/A")
+
+        # Buscar probabilidad de la clase positiva en predictionValues
+        pred_values = pred.get("predictionValues", [])
+        if pred_values:
+            # Clase positiva: label == 1 o label == "1" o label == True
+            for pv in pred_values:
+                lbl = pv.get("label")
+                if lbl in (1, "1", True, 1.0):
+                    return float(pv["value"]), prediccion
+            # Si no encontramos la clase 1, devolver el máximo
+            max_pv = max(pred_values, key=lambda x: x["value"])
+            return float(max_pv["value"]), prediccion
+
+        # Fallback: respuesta estilo columnar (compatibilidad)
         for key in ["class_1.0_PREDICTION", "class_1_PREDICTION", "class_True_PREDICTION"]:
             if key in pred:
-                return float(pred[key]), pred.get("PREDICTION", "N/A")
-        # Fallback: buscar cualquier clave de clase
-        probs = {k: v for k, v in pred.items() if "class_" in k and "_PREDICTION" in k}
-        if probs:
-            max_key = max(probs, key=probs.get)
-            return float(probs[max_key]), pred.get("PREDICTION", "N/A")
-        # Último fallback
-        return float(pred.get("PREDICTION", 0)), pred.get("PREDICTION", "N/A")
+                return float(pred[key]), prediccion
+
+        return float(pred.get("prediction", 0)), prediccion
     except Exception:
         return None, None
 
