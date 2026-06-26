@@ -1,0 +1,18 @@
+# Secrets y credenciales — NUNCA subir a GitHub
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+venv/
+.venv/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Outputs temporales
+*.csv
+*.log
